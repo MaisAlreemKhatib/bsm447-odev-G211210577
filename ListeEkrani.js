@@ -46,6 +46,7 @@ const filteredPilots = pilots.filter((item) => {
           throw new Error('API yanıtında pilot sıralaması bulunamadı.');
         }
 
+        console.log('Jolpica yanıtı:', response.status, '| Pilot sayısı:', standings.length, '| Saat:', new Date().toLocaleTimeString());
         setPilots(standings);
       } catch (err) {
         setError(err.message);
