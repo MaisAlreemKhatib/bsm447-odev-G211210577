@@ -3,32 +3,34 @@ import {
   ActivityIndicator,
   Button,
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
-  Pressable,
 } from 'react-native';
 import Constants from 'expo-constants';
 
 const API_URL = 'https://api.jolpi.ca/ergast/f1/2025/driverstandings/';
 
-export default function ListeEkrani({ navigation }) {  const [pilots, setPilots] = useState([]);
+export default function ListeEkrani({ navigation }) {
+  const [pilots, setPilots] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState('');
 
-const query = search.trim().toLowerCase();
-const filteredPilots = pilots.filter((item) => {
-  const fullName = `${item.Driver.givenName} ${item.Driver.familyName}`;
-  return fullName.toLowerCase().includes(query);
-});
+  const query = search.trim().toLowerCase();
+  const filteredPilots = pilots.filter((item) => {
+    const fullName = `${item.Driver.givenName} ${item.Driver.familyName}`;
+    return fullName.toLowerCase().includes(query);
+  });
 
   useEffect(() => {
     async function loadStandings() {
       setLoading(true);
       setError('');
+
       try {
         const response = await fetch(API_URL, {
           headers: { Accept: 'application/json' },
@@ -46,7 +48,12 @@ const filteredPilots = pilots.filter((item) => {
           throw new Error('API yanıtında pilot sıralaması bulunamadı.');
         }
 
-        console.log('Jolpica yanıtı:', response.status, '| Pilot sayısı:', standings.length, '| Saat:', new Date().toLocaleTimeString());
+        console.log(
+          'Jolpica yanıtı:', response.status,
+          '| Pilot sayısı:', standings.length,
+          '| Saat:', new Date().toLocaleTimeString()
+        );
+
         setPilots(standings);
       } catch (err) {
         setError(err.message);
@@ -66,63 +73,66 @@ const filteredPilots = pilots.filter((item) => {
       {loading ? (
         <ActivityIndicator size="large" color="#c62828" />
       ) : error ? (
-<View>
-  <Text style={styles.error}>Sıralama yüklenemedi. {error}</Text>
-  <Button
-    title="Tekrar dene"
-    onPress={() => setAttempt(previous => previous + 1)}
-  />
-</View>
+        <View>
+          <Text style={styles.error}>Sıralama yüklenemedi. {error}</Text>
+          <Button
+            title="Tekrar dene"
+            onPress={() => setAttempt((previous) => previous + 1)}
+          />
+        </View>
       ) : (
         <FlatList
           data={filteredPilots}
-ListHeaderComponent={
-  <View>
-    <TextInput
-      placeholder="Pilot adı veya soyadı ara"
-      value={search}
-      onChangeText={setSearch}
-      autoCapitalize="none"
-      autoCorrect={false}
-      style={{
-        borderWidth: 1,
-        borderColor: '#bbbbbb',
-        borderRadius: 8,
-        padding: 10,
-        marginBottom: 8,
-      }}
-    />
-    <Text>{filteredPilots.length} kayıt</Text>
-  </View>
-}
           keyExtractor={(item) => item.Driver.driverId}
+          ListHeaderComponent={
+            <View>
+              <TextInput
+                placeholder="Pilot adı veya soyadı ara"
+                value={search}
+                onChangeText={setSearch}
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={{
+                  borderWidth: 1,
+                  borderColor: '#bbbbbb',
+                  borderRadius: 8,
+                  padding: 10,
+                  marginBottom: 8,
+                }}
+              />
+              <Text>{filteredPilots.length} kayıt</Text>
+            </View>
+          }
           ListEmptyComponent={<Text>Sonuç bulunamadı</Text>}
-          renderItem={({ item }) => {
-  const rozetler = { 1: '🥇', 2: '🥈', 3: '🥉' };
-  const rozet = rozetler[item.position];
-  const liderPuani = Number(pilots[0].points);
-  const fark = liderPuani - Number(item.points);
+          renderItem={({ item, index }) => {
+            const satirRengi = index % 2 === 0 ? '#ffffff' : '#eeeeee';
+            const rozetler = { 1: '🥇', 2: '🥈', 3: '🥉' };
+            const rozet = rozetler[item.position];
+            const liderPuani = Number(pilots[0].points);
+            const fark = liderPuani - Number(item.points);
 
-  return (
-    <Pressable
-      style={styles.row}
-      accessibilityRole="button"
-      onPress={() => navigation.navigate('Detay', { pilot: item, liderPuani })}
-    >
-      <Text style={styles.position}>{item.position}.</Text>
+            return (
+              <Pressable
+                style={[styles.row, { backgroundColor: satirRengi }]}
+                accessibilityRole="button"
+                onPress={() =>
+                  navigation.navigate('Detay', { pilot: item, liderPuani })
+                }
+              >
+                <Text style={styles.position}>{item.position}.</Text>
 
-      <Text style={styles.name}>
-        {rozet ? `${rozet} ` : ''}
-        {item.Driver.givenName} {item.Driver.familyName}
-      </Text>
+                <Text style={styles.name}>
+                  {rozet ? `${rozet} ` : ''}
+                  {item.Driver.givenName} {item.Driver.familyName}
+                </Text>
 
-      <View>
-        <Text style={styles.points}>{item.points} puan</Text>
-        <Text>Lidere fark: {fark === 0 ? '0' : `−${fark}`}</Text>
-      </View>
-    </Pressable>
-  );
-}}
+                <View>
+                  <Text style={styles.points}>{item.points} puan</Text>
+                  <Text>Lidere fark: {fark === 0 ? '0' : `−${fark}`}</Text>
+                </View>
+              </Pressable>
+            );
+          }}
         />
       )}
     </View>
