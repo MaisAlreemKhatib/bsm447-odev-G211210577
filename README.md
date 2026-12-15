@@ -48,7 +48,7 @@ Telefon ve bilgisayar aynı ağa bağlıyken terminaldeki QR kodunu Expo Go ile 
 
 | Liste | Detay | Kaydedilenler |
 | --- | --- | --- |
-| ![2025 pilot sıralaması](ekranlar/liste.png) | ![Pilot detayı](ekranlar/detay.png) | ![Kaydedilen pilotlar](ekranlar/kaydedilenler.png) |
+| ![2025 pilot sıralaması](ekranlar/liste.jpg) | ![Pilot detayı](ekranlar/detay.jpg) | ![Kaydedilen pilotlar](ekranlar/kaydedilenler.jpg) |
 
 ## Ekran kaydı
 
